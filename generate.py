@@ -9,6 +9,7 @@ import urllib.request
 from provider import quote, details, valid_symbol
 from catalog import publish_catalog
 from exchange import publish_exchange
+from funds import publish_funds
 
 
 def previous_quotes(url):
@@ -65,6 +66,8 @@ def main():
     publish_catalog(out, catalog_url)
     exchange_url = previous_url.rsplit("/", 1)[0] + "/exchange.json" if previous_url else None
     publish_exchange(out, exchange_url)
+    funds_url = previous_url.rsplit("/", 1)[0] + "/funds.json" if previous_url else None
+    publish_funds(out, funds_url)
     for filename, data in [
         ("feed.json", feed),
         ("stocks.json", [{k: r[k] for k in ("name", "symbol", "exchange", "yahooSymbol")} for r in stocks]),

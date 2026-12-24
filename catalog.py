@@ -34,6 +34,20 @@ def nse_catalog():
         item = entry(row.get("NAME OF COMPANY", ""), row.get("SYMBOL", ""), "NSE")
         if item:
             result[item["yahooSymbol"]] = item
+    # The exchange equity list omits many listed ETFs. The public scrip master
+    # also includes NSE cash-market symbols, including ETFs and listed funds.
+    try:
+        for row in rows_from(BSE_URL):
+            if (row.get("SEM_EXM_EXCH_ID"), row.get("SEM_SEGMENT"), row.get("SEM_INSTRUMENT_NAME")) != ("NSE", "E", "EQUITY"):
+                continue
+            if row.get("SEM_SERIES") not in ("EQ", "BE", "BZ", "SM", "ST", "MF", "IV"):
+                continue
+            symbol = row.get("SEM_TRADING_SYMBOL", "")
+            item = entry(row.get("SEM_CUSTOM_SYMBOL") or row.get("SM_SYMBOL_NAME", ""), symbol, "NSE")
+            if item:
+                result.setdefault(item["yahooSymbol"], item)
+    except (OSError, ValueError) as exc:
+        print("NSE supplementary catalog unavailable:", type(exc).__name__)
     return result
 
 
@@ -45,7 +59,10 @@ def bse_catalog():
         code = row.get("SEM_SMST_SECURITY_ID", "")
         if not re.fullmatch(r"\d{6}", code):
             continue
-        item = entry(row.get("SM_SYMBOL_NAME") or row.get("SEM_CUSTOM_SYMBOL", ""), code, "BSE")
+        name = row.get("SM_SYMBOL_NAME") or row.get("SEM_CUSTOM_SYMBOL", "")
+        if "ETF" in row.get("SEM_CUSTOM_SYMBOL", "").upper():
+            name = row["SEM_CUSTOM_SYMBOL"]
+        item = entry(name, code, "BSE")
         if item:
             result[item["yahooSymbol"]] = item
     return result
