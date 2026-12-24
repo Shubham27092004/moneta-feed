@@ -70,7 +70,9 @@ def publish_exchange(out, previous_url=None):
         latest = old
         for offset in range(10):
             day = today - timedelta(days=offset)
-            if old and day.isoformat() <= old["date"]:
+            # Rebuild the same session too. The catalog may have gained ETFs
+            # since the previous publication, even when the market is closed.
+            if old and day.isoformat() < old["date"]:
                 break
             if day.weekday() >= 5:
                 continue
