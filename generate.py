@@ -7,6 +7,7 @@ import time
 import urllib.request
 
 from provider import quote, details, valid_symbol
+from catalog import publish_catalog
 
 
 def previous_quotes(url):
@@ -58,6 +59,9 @@ def main():
     feed = dict(version=1, generatedAt=datetime.now(timezone.utc).isoformat(), stocks=stocks)
     out = Path("site")
     out.mkdir(exist_ok=True)
+    previous_url = os.environ.get("PREVIOUS_FEED_URL")
+    catalog_url = previous_url.rsplit("/", 1)[0] + "/catalog.json" if previous_url else None
+    publish_catalog(out, catalog_url)
     for filename, data in [
         ("feed.json", feed),
         ("stocks.json", [{k: r[k] for k in ("name", "symbol", "exchange", "yahooSymbol")} for r in stocks]),
