@@ -4,11 +4,14 @@ on:
   workflow_dispatch:
   schedule:
     - cron: '30 10 * * *'
+    - cron: '30 13 * * *'
   push:
     branches: [main]
     paths:
       - 'symbols.json'
       - 'generate.py'
+      - 'catalog.py'
+      - 'exchange.py'
       - 'provider.py'
       - 'requirements.txt'
       - '.github/workflows/publish.yml'
